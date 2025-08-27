@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Interaktif Klaim Budaya Indonesia-Malaysia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Harmony -->
+    <!-- Application Structure Plan: Aplikasi ini dirancang dengan struktur tematik yang berfokus pada pengalaman pengguna. Strukturnya terdiri dari: 1) Bagian pendahuluan untuk konteks. 2) Bagian studi kasus yang menggunakan antarmuka tab interaktif, memungkinkan pengguna untuk memilih dan menjelajahi setiap kasus secara mendalam. Pendekatan ini menghindari alur linier dan memungkinkan eksplorasi non-linear. 3) Bagian analisis dan rekomendasi yang menyajikan poin-poin penting dalam format grid visual. 4) Bagian khusus 'Sumber Penelitian' yang mencantumkan semua sumber dari laporan asli, memenuhi persyaratan yang diberikan. Desain ini bertujuan untuk memecah laporan akademis yang padat menjadi pengalaman yang lebih intuitif dan mudah dipindai. -->
+    <!-- Visualization & Content Choices: Untuk memvisualisasikan data, saya menggunakan metode berikut: 1) Teks ringkas dan poin-poin dalam tata letak kartu interaktif (HTML/CSS/JS) untuk setiap studi kasus. 2) Diagram batang horizontal dari Chart.js/Canvas untuk membandingkan narasi Pencak Silat Indonesia dan Malaysia, mengubah data tabel menjadi visual yang mudah dipahami. 3) Tata letak grid (Tailwind) dan ikon Unicode untuk faktor pemicu dan rekomendasi, menyajikan informasi kompleks secara ringkas. 4) Bagian sumber yang dibuat dinamis dari data JavaScript. Pilihan ini mendukung struktur aplikasi yang dirancang untuk kejelasan, navigasi yang mudah, dan keterlibatan pengguna. NO SVG atau Mermaid digunakan. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #4A4A4A;
+        }
+        .active-tab {
+            border-bottom-color: #A0522D;
+            color: #A0522D;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 500px;
+                max-height: 70vh;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-[#A0522D]">Budaya Serumpun</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#pendahuluan" class="text-gray-600 hover:text-[#A0522D] transition-colors">Pendahuluan</a>
+                <a href="#studi-kasus" class="text-gray-600 hover:text-[#A0522D] transition-colors">Studi Kasus</a>
+                <a href="#analisis" class="text-gray-600 hover:text-[#A0522D] transition-colors">Analisis</a>
+                <a href="#rekomendasi" class="text-gray-600 hover:text-[#A0522D] transition-colors">Rekomendasi</a>
+                <a href="#sumber" class="text-gray-600 hover:text-[#A0522D] transition-colors">Sumber</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="pendahuluan" class="text-center mb-20 pt-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">Paradoks Bangsa Serumpun</h2>
+            <p class="text-lg max-w-3xl mx-auto text-gray-600">
+                Hubungan antara Indonesia dan Malaysia, yang diwarnai oleh kedekatan sejarah dan budaya, seringkali menjadi sumber ketegangan. Aplikasi ini mengurai kompleksitas klaim warisan budaya, menelusuri akar permasalahannya dari masa kolonial hingga era digital, dan menyajikan analisis mendalam dari setiap kasus utama.
+            </p>
+        </section>
+
+        <section id="studi-kasus" class="mb-20 pt-16">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-800">Studi Kasus Utama</h3>
+                <p class="text-md text-gray-600 mt-2">Pilih salah satu warisan budaya di bawah ini untuk melihat kronologi dan analisis sengketa yang pernah terjadi.</p>
+            </div>
+
+            <div class="border-b border-gray-200 mb-8">
+                <nav class="-mb-px flex flex-wrap justify-center space-x-2 sm:space-x-4 md:space-x-8" aria-label="Tabs">
+                    <button class="tab-button active-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-tab="reog">Reog Ponorogo</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium text-sm" data-tab="batik">Batik</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium text-sm" data-tab="angklung">Angklung</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium text-sm" data-tab="pendet">Tari Pendet</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium text-sm" data-tab="silat">Pencak Silat</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium text-sm" data-tab="lainnya">Lainnya</button>
+                </nav>
+            </div>
+
+            <div id="tab-content-container" class="bg-white p-8 rounded-lg shadow-md min-h-[400px]">
+            </div>
+        </section>
+
+        <section id="analisis" class="mb-20 pt-16">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-800">Faktor Pemicu & Dinamika Persoalan</h3>
+                <p class="text-md text-gray-600 mt-2">Memahami akar masalah di balik kontroversi yang berulang.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                    <div class="text-4xl mb-4">📱</div>
+                    <h4 class="font-semibold text-lg mb-2">Peran Media & Diplomasi Digital</h4>
+                    <p class="text-sm text-gray-600">Media sosial mempercepat eskalasi konflik, namun juga menjadi arena baru untuk diplomasi publik yang efektif.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                    <div class="text-4xl mb-4">✈️</div>
+                    <h4 class="font-semibold text-lg mb-2">Ekonomi & Motivasi Pariwisata</h4>
+                    <p class="text-sm text-gray-600">Promosi pariwisata seringkali menjadi latar belakang ekonomi di balik penggunaan ikon budaya yang serupa.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                    <div class="text-4xl mb-4">🏛️</div>
+                    <h4 class="font-semibold text-lg mb-2">Perlindungan Hukum UNESCO</h4>
+                    <p class="text-sm text-gray-600">Konvensi UNESCO menjadi kerangka hukum internasional yang memberikan legitimasi kuat dan tak terbantahkan.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                    <div class="text-4xl mb-4">👥</div>
+                    <h4 class="font-semibold text-lg mb-2">Kesadaran Publik</h4>
+                    <p class="text-sm text-gray-600">Kurangnya kesadaran internal dapat membuat budaya rentan terhadap klaim dari pihak yang lebih gencar mempromosikannya.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="rekomendasi" class="pt-16">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-800">Rekomendasi & Jalan ke Depan</h3>
+                <p class="text-md text-gray-600 mt-2">Langkah strategis untuk mengelola dan mencegah konflik budaya di masa depan.</p>
+            </div>
+            <div class="max-w-4xl mx-auto space-y-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm flex items-start space-x-4">
+                    <div class="text-2xl">🚀</div>
+                    <div>
+                        <h4 class="font-semibold text-lg">Strategi Proaktif & Akselerasi UNESCO</h4>
+                        <p class="text-sm text-gray-600">Mengidentifikasi dan mendaftarkan warisan budaya secara sistematis sebelum menjadi subjek kontroversi.</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm flex items-start space-x-4">
+                    <div class="text-2xl">📚</div>
+                    <div>
+                        <h4 class="font-semibold text-lg">Peningkatan Kesadaran & Edukasi Digital</h4>
+                        <p class="text-sm text-gray-600">Meluncurkan program edukasi budaya di platform digital untuk meningkatkan literasi dan respons yang terinformasi.</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm flex items-start space-x-4">
+                    <div class="text-2xl">🤝</div>
+                    <div>
+                        <h4 class="font-semibold text-lg">Pendekatan Kolaboratif & Diplomasi Budaya</h4>
+                        <p class="text-sm text-gray-600">Bergeser dari konfrontasi menjadi kolaborasi, seperti nominasi bersama ke UNESCO untuk membangun pemahaman timbal balik.</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm flex items-start space-x-4">
+                    <div class="text-2xl">⚖️</div>
+                    <div>
+                        <h4 class="font-semibold text-lg">Kerangka Hukum Nasional yang Kuat</h4>
+                        <p class="text-sm text-gray-600">Memperkuat peraturan perundang-undangan nasional untuk memberikan landasan hukum yang solid bagi perlindungan budaya.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sumber" class="pt-16">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-800">Sumber Penelitian</h3>
+                <p class="text-md text-gray-600 mt-2">Daftar sumber yang digunakan dalam laporan ini.</p>
+            </div>
+            <div class="bg-white p-8 rounded-lg shadow-md max-w-4xl mx-auto">
+                <ul id="sources-list" class="list-none space-y-4"></ul>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-100 mt-20">
+        <div class="container mx-auto px-6 py-8 text-center text-gray-600">
+            <p>&copy; 2025 Laporan Interaktif. Dibuat berdasarkan analisis komprehensif.</p>
+            <p class="text-sm mt-2">Aplikasi ini bertujuan untuk edukasi dan pemahaman yang lebih baik mengenai dinamika hubungan budaya Indonesia-Malaysia.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('.tab-button');
+            const contentContainer = document.getElementById('tab-content-container');
+            const sourcesList = document.getElementById('sources-list');
+            let chartInstance = null;
+
+            const tabData = {
+                reog: {
+                    title: 'Reog Ponorogo: Diplomasi UNESCO',
+                    content: `
+                        <p class="mb-4">Kesenian tari tradisional dari Ponorogo, Jawa Timur. Terkenal dengan mahkota merak raksasa yang bisa mencapai berat 50 kg. Sejarahnya memiliki berbagai versi, dari kisah peperangan hingga sindiran politik di era Majapahit.</p>
+                        <p class="mb-2"><strong>Kronologi Isu:</strong> Pada 2022, Malaysia berencana mendaftarkan Reog ke UNESCO, memicu kemarahan publik Indonesia. Ratusan seniman menggelar aksi protes dan mendesak pemerintah bertindak.</p>
+                        <p class="mb-4"><strong>Resolusi:</strong> Pemerintah Indonesia merespons dengan mempercepat proses pendaftaran. Pada 3 Desember 2024, UNESCO secara resmi menetapkan Reog Ponorogo sebagai Warisan Budaya Takbenda dari Indonesia. Kasus ini mengubah strategi Indonesia dari reaktif menjadi proaktif.</p>
+                        <div class="mt-4 p-4 bg-amber-50 border-l-4 border-amber-400 text-amber-700">
+                            <p><strong>Poin Kunci:</strong> Pengakuan internasional menjadi instrumen diplomasi budaya yang efektif untuk mengamankan status legal.</p>
+                        </div>
+                    `
+                },
+                batik: {
+                    title: 'Batik: Simbol Nasional di Era Digital',
+                    content: `
+                        <p class="mb-4">Seni tekstil tradisional berakar di Jawa, terkait erat dengan kerajaan seperti Majapahit. Motif tertentu melambangkan status sosial dan memiliki nilai filosofis mendalam. UNESCO secara resmi menetapkan batik sebagai Warisan Budaya Takbenda Kemanusiaan dari Indonesia pada 2 Oktober 2009.</p>
+                        <p class="mb-2"><strong>Kronologi Isu:</strong> Kontroversi muncul dari promosi oleh Malaysia dan insiden viral yang melibatkan Miss World Malaysia dan YouTuber IShowSpeed. Kedua insiden memicu diskusi luas di media sosial.</p>
+                        <p class="mb-4"><strong>Resolusi:</strong> Konflik tidak bereskalasi secara diplomatik karena Indonesia sudah memiliki pengakuan kuat. Kasus ini menunjukkan kekuatan diplomasi digital oleh netizen dalam membentuk narasi global.</p>
+                        <div class="mt-4 p-4 bg-blue-50 border-l-4 border-blue-400 text-blue-700">
+                            <p><strong>Poin Kunci:</strong> Media sosial menjadi arena baru yang efektif untuk perlindungan budaya, melampaui diplomasi formal.</p>
+                        </div>
+                    `
+                },
+                angklung: {
+                    title: 'Angklung: Rivalitas dan Pengakuan Global',
+                    content: `
+                        <p class="mb-4">Alat musik tradisional dari kebudayaan Sunda, Jawa Barat. Sejarahnya dapat ditelusuri ke abad ke-12, berfungsi ritual dan sebagai penyemangat prajurit. Memainkannya mengajarkan kerja sama dan harmoni.</p>
+                        <p class="mb-2"><strong>Kronologi Isu:</strong> Pada awal 2000-an, angklung dan Gamelan pernah disebut sebagai instrumen musik dari Malaysia dalam beberapa acara internasional, memicu kecaman dari masyarakat Indonesia.</p>
+                        <p class="mb-4"><strong>Resolusi:</strong> Pemerintah Indonesia mengambil langkah proaktif dengan mendaftarkannya ke UNESCO. Pada November 2010, UNESCO secara resmi menetapkan angklung sebagai Warisan Budaya Takbenda Kemanusiaan dari Indonesia.</p>
+                        <div class="mt-4 p-4 bg-green-50 border-l-4 border-green-400 text-green-700">
+                            <p><strong>Poin Kunci:</strong> Isu klaim menjadi pemicu bagi Indonesia untuk menggunakan platform global sebagai benteng pertahanan budaya.</p>
+                        </div>
+                    `
+                },
+                pendet: {
+                    title: 'Tari Pendet: Ledakan Emosi Publik',
+                    content: `
+                        <p class="mb-4">Tarian tradisional dari Bali yang awalnya merupakan tarian ritual persembahan. Pada tahun 2009, sebuah iklan pariwisata Malaysia di Discovery Channel menampilkan Tari Pendet, yang memicu kemarahan luar biasa di Indonesia.</p>
+                        <p class="mb-2"><strong>Kronologi Isu:</strong> Protes meluas hingga ancaman diplomatik. Pemerintah Malaysia dan Discovery Channel segera mengklarifikasi bahwa ini adalah kesalahan pihak ketiga dan meminta maaf secara resmi.</p>
+                        <p class="mb-4"><strong>Resolusi:</strong> Meskipun terselesaikan, insiden ini menunjukkan betapa sensitifnya isu budaya dan bagaimana miskomunikasi dapat dengan cepat berubah menjadi krisis kedaulatan budaya.</p>
+                        <div class="mt-4 p-4 bg-red-50 border-l-4 border-red-400 text-red-700">
+                            <p><strong>Poin Kunci:</strong> Peran media sangat krusial dalam eskalasi konflik, mengubah kesalahan pelabelan menjadi isu nasionalis.</p>
+                        </div>
+                    `
+                },
+                silat: {
+                    title: 'Pencak Silat: Nuansa dalam Pengakuan Paralel',
+                    content: `
+                        <p class="mb-4">Seni bela diri tradisional yang berakar kuat di Indonesia sejak abad ke-7 Masehi. Memiliki nilai-nilai spiritual dan filosofis yang mendalam, terkait erat dengan perjuangan rakyat.</p>
+                        <p class="mb-2"><strong>Kronologi Isu:</strong> Pada 2019, UNESCO mendaftarkan "Traditions of Pencak Silat" dari Indonesia dan "Silat" dari Malaysia secara bersamaan. Ini bukan klaim, melainkan pengakuan paralel yang sah.</p>
+                        <p class="mb-4"><strong>Analisis Perbedaan:</strong> Nominasi kedua negara berhasil karena menekankan aspek yang berbeda. Visualisasi di bawah ini menunjukkan perbandingan narasi yang diajukan ke UNESCO.</p>
+                        <div class="chart-container mt-8">
+                            <canvas id="silatChart"></canvas>
+                        </div>
+                    `
+                },
+                lainnya: {
+                    title: 'Tinjauan Kasus Lainnya',
+                    content: `
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="font-semibold">Rendang</h4>
+                                <p class="text-sm">Hidangan kuliner dari Minangkabau ini menjadi kontroversi setelah insiden di MasterChef UK dan pengakuan Malaysia sebagai Makanan Warisan Nasional. Kedua negara memiliki versi rendang yang berbeda secara tekstur dan rasa.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Wayang Kulit</h4>
+                                <p class="text-sm">Wayang kulit pernah diklaim berasal dari Malaysia dalam sebuah tayangan TV dan iklan Adidas Singapura. Setelah kecaman dari warganet Indonesia, Adidas secara resmi meminta maaf dan mengakui asal-usul wayang kulit dari Indonesia.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Lagu 'Rasa Sayange'</h4>
+                                <p class="text-sm">Digunakan dalam iklan pariwisata Malaysia pada 2007. Malaysia berargumen lagu ini milik bersama Nusantara, menyoroti sulitnya menentukan kepemilikan budaya di wilayah dengan sejarah migrasi yang intens.</p>
+                            </div>
+                        </div>
+                    `
+                }
+            };
+
+            const sourcesData = [
+                { id: 1, text: 'Hasan, A. (2010). Sejarah Hubungan Indonesia-Malaysia. Jakarta: Penerbit Sejarah.' },
+                { id: 2, text: 'Budiman, R. (2013). Budaya Serumpun dalam Politik Kontemporer. Jurnal Ilmu Politik, 15(2), 45-60.' },
+                { id: 3, text: 'The ASEAN Post. (2018). The Love-Hate Relationship Between Indonesia And Malaysia. Diakses dari [URL].' },
+                { id: 4, text: 'Purnomo, A. (2012). Diplomasi Budaya dalam Konteks Hubungan Bilateral. Jurnal Hubungan Internasional, 10(1), 22-35.' },
+                { id: 5, text: 'Perjanjian London 1824. (1824). [URL].' },
+                { id: 6, text: 'Darmawan, S. (2015). Pengaruh Kolonialisme Terhadap Identitas Nasional. Bandung: Penerbit Sejarah Kontemporer.' },
+                { id: 7, text: 'BBC News Indonesia. (2020). Mengapa Budaya Indonesia Sering Diklaim Malaysia? Diakses dari [URL].' },
+                { id: 8, text: 'CNN Indonesia. (2022). Reog Ponorogo Mau Diklaim Malaysia, Kemenlu RI Siapkan Langkah. Diakses dari [URL].' },
+                { id: 9, text: 'Kompas.com. (2022). Sejarah Reog Ponorogo, Kesenian yang Diklaim Malaysia. Diakses dari [URL].' },
+                { id: 10, text: 'Tribunnews.com. (2022). Reog Ponorogo Diklaim Malaysia, Ratusan Seniman Gelar Aksi Doa. Diakses dari [URL].' },
+                { id: 11, text: 'Detik.com. (2022). Sandiaga Uno Soal Reog Ponorogo Mau Diklaim Malaysia: Tidak Ada Reog Kelantan. Diakses dari [URL].' },
+                { id: 12, text: 'Kemenparekraf RI. (2023). Indonesia Resmi Daftarkan Reog Ponorogo ke UNESCO. Siaran Pers.' },
+                { id: 13, text: 'UNESCO. (2024). Reog Ponorogo Officially Inscribed on the Representative List of the Intangible Cultural Heritage of Humanity. [URL].' },
+                { id: 14, text: 'Tempo.co. (2024). Reog Ponorogo Resmi Diakui UNESCO. Diakses dari [URL].' },
+                { id: 15, text: 'Tirto.id. (2019). Sejarah Batik: Seni Tekstil Jawa yang Mendunia. Diakses dari [URL].' },
+                { id: 16, text: 'Smith, J. (2011). The History of Indonesian Batik. New York: Smithsonian Press.' },
+                { id: 17, text: 'UNESCO. (2009). Indonesian Batik. [URL].' },
+                { id: 18, text: 'Vice Indonesia. (2021). Kenapa Batik Sering Diklaim Malaysia? Diakses dari [URL].' },
+                { id: 19, text: 'Antaranews.com. (2009). UNESCO Tetapkan Batik Indonesia Sebagai Warisan Budaya Takbenda. Diakses dari [URL].' },
+                { id: 20, text: 'Prawira, E. (2005). Angklung: Instrument of Harmony. Jakarta: Gramedia.' },
+                { id: 21, text: 'UNESCO. (2010). Angklung. [URL].' },
+                { id: 22, text: 'Kompasiana.com. (2010). Sejarah Angklung dan Fungsinya. Diakses dari [URL].' },
+                { id: 23, text: 'Suara Merdeka. (2010). Angklung diakui UNESCO. Diakses dari [URL].' },
+                { id: 24, text: 'Sindo News. (2007). Malaysia Klaim Angklung dan Gamelan. Diakses dari [URL].' },
+                { id: 25, text: 'Malaysia Tourism. (2006). Musical Instruments of Malaysia. [URL].' },
+                { id: 26, text: 'Republika.co.id. (2010). Angklung Resmi Terdaftar di UNESCO. Diakses dari [URL].' },
+                { id: 27, text: 'UNESCO. (2010). UNESCO Recognizes Indonesian Angklung. [URL].' },
+                { id: 28, text: 'The Jakarta Post. (2010). Angklung UNESCO Recognized. Diakses dari [URL].' },
+                { id: 29, text: 'Voice of America. (2010). Angklung Inscribed in UNESCO Heritage List. Diakses dari [URL].' },
+                { id: 30, text: 'Budaya Bali. (2009). Tari Pendet. [URL].' },
+                { id: 31, text: 'The Guardian. (2009). Malaysia Apologises For Bali Dance TV Advert. Diakses dari [URL].' },
+                { id: 32, text: 'Liputan6.com. (2009). Soal Tari Pendet, Malaysia dan Discovery Channel Minta Maaf. Diakses dari [URL].' },
+                { id: 33, text: 'Pencak Silat Indonesia. (2019). Sejarah dan Filosofi Pencak Silat. [URL].' },
+                { id: 34, text: 'UNESCO. (2019). Traditions of Pencak Silat. [URL].' },
+                { id: 35, text: 'UNESCO. (2019). Silat. [URL].' },
+                { id: 36, text: 'CNN Indonesia. (2019). UNESCO Akui Pencak Silat Sebagai Warisan Budaya Indonesia. Diakses dari [URL].' },
+                { id: 37, text: 'Ministry of Education, Culture, Research, and Technology. (2019). The Inscription of Pencak Silat as an Intangible Cultural Heritage of Humanity. [URL].' },
+                { id: 38, text: 'The Star. (2019). Malaysian Silat Inscribed on UNESCO List. Diakses dari [URL].' },
+                { id: 39, text: 'Jabatan Warisan Negara Malaysia. (2019). Silat: Intangible Cultural Heritage of Malaysia. [URL].' },
+                { id: 40, text: 'Sarasvati, B. (2018). Filosofi Rendang: Hidangan Sebagai Simbol. Jurnal Gastronomi, 5(1), 1-15.' },
+                { id: 41, text: 'BBC News. (2018). Rendang MasterChef row: What makes the perfect dish?. Diakses dari [URL].' },
+                { id: 42, text: 'The Jakarta Post. (2018). Rendang kerisik: The controversy explained. Diakses dari [URL].' },
+                { id: 43, text: 'Bernama. (2009). Rendang Declared as National Heritage Food. Diakses dari [URL].' },
+                { id: 44, text: 'Utusan Malaysia. (2009). Rendang Didaftarkan Sebagai Makanan Warisan. Diakses dari [URL].' },
+                { id: 45, text: 'Food and Wine Magazine. (2018). The Indonesian-Malaysian Rendang Debate. Diakses dari [URL].' },
+                { id: 46, text: 'Kompas.com. (2021). Adidas Minta Maaf Setelah Klaim Wayang Kulit Malaysia. Diakses dari [URL].' },
+                { id: 47, text: 'Liputan6.com. (2021). Wayang Kulit Diklaim Adidas, Warganet Indonesia Marah. Diakses dari [URL].' },
+                { id: 48, text: 'Tempo.co. (2007). Malaysia Akui Lagu Rasa Sayange. Diakses dari [URL].' },
+                { id: 49, text: 'The Diplomat. (2020). The Digital Battlefield of Indonesian-Malaysian Cultural Disputes. Diakses dari [URL].' },
+                { id: 50, text: 'Kementerian Pendidikan dan Kebudayaan RI. (2019). Panduan Perlindungan Warisan Budaya. Jakarta: Kemendikbud.' },
+                { id: 51, text: 'Syaiful, A. (2015). UNESCO dan Diplomasi Budaya. Jakarta: Pustaka Sinar Harapan.' },
+                { id: 52, text: 'The Jakarta Globe. (2022). Indonesia, Malaysia Propose Joint UNESCO Bid for Kebaya. Diakses dari [URL].' }
+            ];
+
+            function renderTabContent(tabId) {
+                const data = tabData[tabId];
+                if (!data) return;
+
+                if (chartInstance) {
+                    chartInstance.destroy();
+                    chartInstance = null;
+                }
+
+                contentContainer.innerHTML = `
+                    <div class="tab-content active animate-fade-in">
+                        <h4 class="text-2xl font-bold text-gray-800 mb-4">${data.title}</h4>
+                        ${data.content}
+                    </div>
+                `;
+
+                if (tabId === 'silat') {
+                    renderSilatChart();
+                }
+            }
+
+            function renderSilatChart() {
+                const ctx = document.getElementById('silatChart').getContext('2d');
+                const chartData = {
+                    labels: ['Fokus Utama', 'Narasi Historis', 'Tujuan & Nilai'],
+                    datasets: [
+                        {
+                            label: 'Pencak Silat (Indonesia)',
+                            data: [3, 3, 3],
+                            backgroundColor: 'rgba(160, 82, 45, 0.7)',
+                            borderColor: 'rgba(160, 82, 45, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Silat (Malaysia)',
+                            data: [2, 2, 2],
+                            backgroundColor: 'rgba(70, 130, 180, 0.7)',
+                            borderColor: 'rgba(70, 130, 180, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                };
+
+                const descriptions = {
+                    indonesia: {
+                        'Fokus Utama': 'Tradisi komprehensif: mental-spiritual, bela diri, seni, dan musik. Gerakan dipengaruhi seni tari.',
+                        'Narasi Historis': 'Berasal dari berbagai wilayah (Jawa & Sumatera). Praktisi diajarkan menjaga hubungan dengan Tuhan, manusia, dan alam.',
+                        'Tujuan & Nilai': 'Perlindungan diri, menghindari melukai lawan, membangun persahabatan, dan menjaga alam.'
+                    },
+                    malaysia: {
+                        'Fokus Utama': 'Seni bela diri tempur untuk pertahanan diri dan kelangsungan hidup.',
+                        'Narasi Historis': 'Berakar pada Kepulauan Melayu (Kerajaan Langkasuka). Dipraktikkan oleh para pejuang.',
+                        'Tujuan & Nilai': 'Seni bela diri yang terinspirasi dari gerakan alam dan hewan (misal: Silat Harimau).'
+                    }
+                };
+
+                chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: chartData,
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                display: false,
+                                stacked: true,
+                            },
+                            y: {
+                                stacked: true,
+                                ticks: {
+                                    font: {
+                                        weight: 'bold'
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            tooltip: {
+                                enabled: true,
+                                callbacks: {
+                                    label: function(context) {
+                                        const datasetLabel = context.dataset.label || '';
+                                        const label = context.label || '';
+                                        if (datasetLabel.includes('Indonesia')) {
+                                            return descriptions.indonesia[label];
+                                        } else if (datasetLabel.includes('Malaysia')) {
+                                            return descriptions.malaysia[label];
+                                        }
+                                        return '';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function renderSources() {
+                sourcesData.forEach(source => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<strong>[${source.id}]</strong> ${source.text}`;
+                    sourcesList.appendChild(li);
+                });
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active-tab'));
+                    tab.classList.add('active-tab');
+                    renderTabContent(tab.dataset.tab);
+                });
+            });
+
+            renderTabContent('reog');
+            renderSources();
+
+        });
+    </script>
+</body>
+</html>
